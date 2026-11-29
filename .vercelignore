@@ -1,0 +1,13 @@
+Backend/
+assets/
+*.sql
+Dockerfile
+*.md
+node_modules/
+Frontend/node_modules/
+Frontend/dist/
+.env
+.env.*
+!Frontend/.env.example
+*.log
+.vercel/

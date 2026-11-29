@@ -19,3 +19,9 @@ dist/
 Thumbs.db
 .vscode/
 .idea/
+
+# Vercel / Local Env
+.vercel/
+.env.local
+.env.*.local
+Frontend/.env
