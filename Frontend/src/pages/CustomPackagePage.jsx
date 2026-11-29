@@ -53,6 +53,7 @@ export default function CustomPackagePage() {
   const [couponError, setCouponError] = useState("");
   const [availPoints, setAvailPoints] = useState(0);
   const [redeemPoints, setRedeemPoints] = useState("");
+  const todayStr = new Date().toISOString().slice(0, 10);
   const [paymentMethod, setPaymentMethod] = useState("CARD");
   const [simulateFail, setSimulateFail] = useState(false);
 
@@ -264,6 +265,7 @@ export default function CustomPackagePage() {
                     <input
                       type="date"
                       className="input"
+                      min={todayStr}
                       value={travelDate}
                       onChange={(e) => setTravelDate(e.target.value)}
                       required
@@ -309,6 +311,7 @@ export default function CustomPackagePage() {
                       <input
                         type="date"
                         className="input"
+                        min={todayStr}
                         value={hotelCheckin}
                         onChange={(e) => setHotelCheckin(e.target.value)}
                         required
@@ -319,7 +322,7 @@ export default function CustomPackagePage() {
                       <input
                         type="date"
                         className="input"
-                        min={hotelCheckin || undefined}
+                        min={hotelCheckin || todayStr}
                         value={hotelCheckout}
                         onChange={(e) => setHotelCheckout(e.target.value)}
                         required
@@ -366,8 +369,10 @@ export default function CustomPackagePage() {
                       <input
                         type="date"
                         className="input"
+                        min={todayStr}
                         value={guideFromDate}
                         onChange={(e) => setGuideFromDate(e.target.value)}
+                        required={!includeTransport && !includeHotel}
                       />
                     </div>
                     <div className="field">
@@ -375,6 +380,7 @@ export default function CustomPackagePage() {
                       <input
                         type="date"
                         className="input"
+                        min={guideFromDate || todayStr}
                         value={guideToDate}
                         onChange={(e) => setGuideToDate(e.target.value)}
                       />

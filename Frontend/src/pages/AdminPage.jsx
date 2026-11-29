@@ -17,6 +17,7 @@ export default function AdminPage() {
   const [tab, setTab] = useState("reports");
   const [msg, setMsg] = useState("");
   const [err, setErr] = useState("");
+  const todayStr = new Date().toISOString().slice(0, 10);
 
   // Overview
   const [overviewSubTab, setOverviewSubTab] = useState("top-guides");
@@ -368,7 +369,7 @@ export default function AdminPage() {
                 </div>
                 <div className="field">
                   <label className="field-label">Departure Date</label>
-                  <input type="date" className="input" value={depForm.departure_date} onChange={(e) => setDepForm({ ...depForm, departure_date: e.target.value })} required />
+                  <input type="date" min={todayStr} className="input" value={depForm.departure_date} onChange={(e) => setDepForm({ ...depForm, departure_date: e.target.value })} required />
                 </div>
                 <div className="field" style={{ gridColumn: "1 / -1" }}>
                   <label className="field-label">Total Seats</label>
@@ -389,7 +390,7 @@ export default function AdminPage() {
               <div className="form-grid" style={{ gridTemplateColumns: "repeat(2, minmax(0, 1fr))", marginBottom: 16 }}>
                 <div className="field">
                   <label className="field-label">Phone</label>
-                  <input className="input" placeholder="10-digit phone" value={guideForm.ph_no} onChange={(e) => setGuideForm({ ...guideForm, ph_no: e.target.value })} required />
+                  <input className="input" minLength={10} maxLength={15} placeholder="10-digit phone" value={guideForm.ph_no} onChange={(e) => setGuideForm({ ...guideForm, ph_no: e.target.value })} required />
                 </div>
                 <div className="field">
                   <label className="field-label">Name</label>
@@ -541,7 +542,7 @@ export default function AdminPage() {
               <div className="form-grid" style={{ marginBottom: 12 }}>
                 <div className="field">
                   <label className="field-label">Coupon Code</label>
-                  <input className="input" placeholder="e.g. WINTER15" value={couponForm.discount_coupon} onChange={(e) => setCouponForm({ ...couponForm, discount_coupon: e.target.value.toUpperCase() })} required />
+                  <input className="input" maxLength={20} placeholder="e.g. WINTER15" value={couponForm.discount_coupon} onChange={(e) => setCouponForm({ ...couponForm, discount_coupon: e.target.value.toUpperCase() })} required />
                 </div>
                 <div className="field">
                   <label className="field-label">Discount (%)</label>
@@ -549,7 +550,7 @@ export default function AdminPage() {
                 </div>
                 <div className="field">
                   <label className="field-label">Valid Until</label>
-                  <input type="date" className="input" value={couponForm.validity_date} onChange={(e) => setCouponForm({ ...couponForm, validity_date: e.target.value })} required />
+                  <input type="date" min={todayStr} className="input" value={couponForm.validity_date} onChange={(e) => setCouponForm({ ...couponForm, validity_date: e.target.value })} required />
                 </div>
               </div>
               <label style={{ display: "flex", alignItems: "center", gap: 10, fontSize: 15, marginBottom: 14, cursor: "pointer" }}>

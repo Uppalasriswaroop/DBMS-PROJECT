@@ -304,6 +304,8 @@ export default function VendorPage() {
                 <label className="field-label">Phone Number</label>
                 <input
                   className="input"
+                  minLength={10}
+                  maxLength={15}
                   placeholder="e.g. 9876501234"
                   value={guideForm.ph_no}
                   onChange={(e) => setGuideForm({ ...guideForm, ph_no: e.target.value })}

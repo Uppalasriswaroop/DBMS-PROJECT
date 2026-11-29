@@ -126,6 +126,8 @@ export default function ProfilePage() {
                 <input
                   id="prof_vphone"
                   className="input"
+                  minLength={10}
+                  maxLength={15}
                   value={vendorPhone}
                   onChange={(e) => setVendorPhone(e.target.value)}
                   required
@@ -156,7 +158,8 @@ export default function ProfilePage() {
               <input
                 id="prof_age"
                 type="number"
-                min="1"
+                min={profile.USER_TYPE === "STUDENT" ? 15 : 18}
+                max={profile.USER_TYPE === "STUDENT" ? 100 : 120}
                 className="input"
                 value={age}
                 onChange={(e) => setAge(e.target.value)}

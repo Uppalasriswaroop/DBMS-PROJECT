@@ -67,4 +67,6 @@ def mysql_error_response(err: mysql.connector.Error):
         return jsonify({"error": "Referenced record does not exist or is in use"}), 400
     if err.errno == 3819:
         return jsonify({"error": f"Constraint violation: {err.msg}"}), 400
+    if err.errno in (1048, 1264, 1406):
+        return jsonify({"error": err.msg}), 400
     return jsonify({"error": "Database error", "details": err.msg}), 500

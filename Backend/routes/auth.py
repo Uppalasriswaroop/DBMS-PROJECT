@@ -34,13 +34,18 @@ def register():
         return jsonify({"error": "email, password, and user_type (STUDENT, GENERAL, or VENDOR) are required"}), 400
 
     if user_type in ("STUDENT", "GENERAL"):
-        if not name or not isinstance(age, int) or age <= 0:
-            return jsonify({"error": "Valid name and positive integer age are required"}), 400
-        if user_type == "STUDENT" and (not college_name or not college_city):
-            return jsonify({"error": "college_name and college_city are required for STUDENT accounts"}), 400
+        if not name or age is None:
+            return jsonify({"error": "Valid name and integer age are required"}), 400
+        if user_type == "STUDENT":
+            if not (15 <= age <= 100):
+                return jsonify({"error": "Student age must be between 15 and 100"}), 400
+            if not college_name or not college_city:
+                return jsonify({"error": "college_name and college_city are required for STUDENT accounts"}), 400
+        elif not (18 <= age <= 120):
+            return jsonify({"error": "General traveler age must be between 18 and 120"}), 400
     elif user_type == "VENDOR":
-        if not business_name or vendor_type not in ("HOTEL_OWNER", "GUIDE", "BOTH") or not vendor_city or not vendor_phone:
-            return jsonify({"error": "business_name, vendor_type (HOTEL_OWNER, GUIDE, BOTH), city, and phone are required"}), 400
+        if not business_name or vendor_type not in ("HOTEL_OWNER", "GUIDE", "BOTH") or not vendor_city or len(vendor_phone) < 10:
+            return jsonify({"error": "business_name, vendor_type (HOTEL_OWNER, GUIDE, BOTH), city, and phone (>= 10 chars) are required"}), 400
 
     pw_hash = bcrypt.hashpw(password.encode("utf-8"), bcrypt.gensalt()).decode("utf-8")
 
@@ -180,12 +185,20 @@ def update_profile():
         return jsonify({"message": "Vendor profile updated"}), 200
 
     name = (data.get("name") or "").strip()
-    age = data.get("age")
+    age_raw = data.get("age")
+    try:
+        age = int(age_raw) if age_raw not in (None, "") else None
+    except (TypeError, ValueError):
+        age = None
     college_name = (data.get("college_name") or "").strip()
-    college_city = (data.get("college_city") or "Bengaluru").strip()
+    college_city = (data.get("college_city") or "").strip()
 
-    if not name or not isinstance(age, int) or age <= 0:
-        return jsonify({"error": "Valid name and positive integer age are required"}), 400
+    if not name or age is None:
+        return jsonify({"error": "Valid name and integer age are required"}), 400
+    if g.user_role == "STUDENT" and not (15 <= age <= 100):
+        return jsonify({"error": "Student age must be between 15 and 100"}), 400
+    if g.user_role == "GENERAL" and not (18 <= age <= 120):
+        return jsonify({"error": "General traveler age must be between 18 and 120"}), 400
 
     try:
         with get_db("app") as conn:

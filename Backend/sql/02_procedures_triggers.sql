@@ -146,7 +146,7 @@ BEGIN
         END IF;
     END IF;
 
-    IF NEW.FINAL_COST = 0 OR v_is_custom = FALSE THEN
+    IF v_is_custom = FALSE THEN
         SET v_after_coupon = ROUND((v_pkg_cost * NEW.NUM_SEATS) * (100 - v_pct) / 100);
         SET NEW.FINAL_COST = GREATEST(v_after_coupon - (COALESCE(NEW.POINTS_REDEEMED, 0) * 10), 0);
     END IF;
@@ -871,6 +871,9 @@ BEGIN
 
     -- Optional Guide
     IF p_guide_ph_no IS NOT NULL AND p_guide_ph_no <> '' AND p_guide_name IS NOT NULL AND p_guide_name <> '' THEN
+        IF p_guide_from_date IS NOT NULL AND p_guide_from_date < CURDATE() THEN
+            SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Guide start date cannot be in the past';
+        END IF;
         IF p_guide_from_date IS NOT NULL AND p_guide_to_date IS NOT NULL AND p_guide_to_date < p_guide_from_date THEN
             SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Guide end date cannot be before start date';
         END IF;
@@ -891,6 +894,9 @@ BEGIN
     IF p_hotel_name IS NOT NULL AND p_hotel_name <> '' THEN
         IF p_hotel_checkin IS NULL OR p_hotel_checkout IS NULL OR p_hotel_checkout < p_hotel_checkin THEN
             SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Hotel check-out date cannot be before check-in date';
+        END IF;
+        IF p_hotel_checkin < CURDATE() THEN
+            SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Hotel check-in date cannot be in the past';
         END IF;
         SET v_hotel_nights = GREATEST(DATEDIFF(p_hotel_checkout, p_hotel_checkin), 1);
         SELECT PRICE_PER_NIGHT INTO v_hotel_price

@@ -184,6 +184,9 @@ export default function AuthPage() {
                     <input
                       id="vendor_phone"
                       className="input"
+                      minLength={10}
+                      maxLength={15}
+                      placeholder="10-digit phone"
                       value={vendorPhone}
                       onChange={(e) => setVendorPhone(e.target.value)}
                       required
@@ -209,7 +212,8 @@ export default function AuthPage() {
                     <input
                       id="age"
                       type="number"
-                      min="1"
+                      min={userType === "STUDENT" ? 15 : 18}
+                      max={userType === "STUDENT" ? 100 : 120}
                       className="input"
                       value={age}
                       onChange={(e) => setAge(e.target.value)}
