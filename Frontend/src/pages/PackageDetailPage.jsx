@@ -44,18 +44,18 @@ export default function PackageDetailPage() {
   const [reviewMsg, setReviewMsg] = useState("");
   const [reviewErr, setReviewErr] = useState("");
 
-  const loadPackage = async () => {
+  const loadPackage = async (resetSelection = false) => {
     setLoading(true);
     setError("");
     try {
       const data = await apiFetch(`/api/packages/${id}`);
       setPkg(data);
       const openDep = (data.departures || []).find((d) => d.STATUS === "OPEN");
-      if (openDep && !departureId) {
-        setDepartureId(String(openDep.DEPARTURE_ID));
+      if (resetSelection || !departureId) {
+        setDepartureId(openDep ? String(openDep.DEPARTURE_ID) : "");
       }
-      if (data.spots?.length && !selectedSpot) {
-        setSelectedSpot(data.spots[0].SPOT_NAME);
+      if (resetSelection || !selectedSpot) {
+        setSelectedSpot(data.spots?.length ? data.spots[0].SPOT_NAME : "");
       }
 
       const [gRev, hRev] = await Promise.all([
@@ -82,7 +82,14 @@ export default function PackageDetailPage() {
   };
 
   useEffect(() => {
-    loadPackage();
+    setDepartureId("");
+    setSelectedSpot("");
+    setBookingMsg("");
+    setBookingErr("");
+    setCoupon("");
+    setCouponInfo(null);
+    setCouponError("");
+    loadPackage(true);
     if (user && (user.user_type === "STUDENT" || user.user_type === "GENERAL")) {
       apiFetch("/api/loyalty/balance")
         .then((b) => setAvailPoints(b.CURRENT_POINTS || 0))

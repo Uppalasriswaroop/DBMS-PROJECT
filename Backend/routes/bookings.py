@@ -12,16 +12,19 @@ bookings_bp = Blueprint("bookings", __name__, url_prefix="/api")
 @role_required("STUDENT", "GENERAL")
 def create_booking():
     data = request.get_json(silent=True) or {}
-    departure_id = data.get("departure_id")
-    num_seats = data.get("num_seats", 1)
+    try:
+        departure_id = int(data.get("departure_id"))
+        num_seats = int(data.get("num_seats", 1))
+        redeem_points = int(data.get("redeem_points") or 0)
+    except (TypeError, ValueError):
+        return jsonify({"error": "departure_id, num_seats, and redeem_points must be valid integers"}), 400
     coupon = (data.get("discount_coupon") or "").strip().upper() or None
-    redeem_points = int(data.get("redeem_points") or 0)
     payment_method = (data.get("payment_method") or "CARD").strip().upper()
     simulate_fail = bool(data.get("simulate_payment_fail", False))
 
-    if not isinstance(departure_id, int):
+    if departure_id <= 0:
         return jsonify({"error": "Valid integer departure_id is required"}), 400
-    if not isinstance(num_seats, int) or not (1 <= num_seats <= 10):
+    if not (1 <= num_seats <= 10):
         return jsonify({"error": "num_seats must be an integer between 1 and 10"}), 400
     if redeem_points < 0:
         return jsonify({"error": "redeem_points cannot be negative"}), 400
@@ -64,7 +67,12 @@ def create_custom_booking():
     to_city = (data.get("to_city") or "").strip()
     from_city = (data.get("from_city") or "").strip() or None
     transport_type_id = data.get("transport_type_id")
-    transport_type_id = int(transport_type_id) if transport_type_id else None
+    try:
+        transport_type_id = int(transport_type_id) if transport_type_id not in (None, "") else None
+        num_seats = int(data.get("num_seats", 1))
+        redeem_points = int(data.get("redeem_points") or 0)
+    except (TypeError, ValueError):
+        return jsonify({"error": "transport_type_id, num_seats, and redeem_points must be valid integers"}), 400
 
     guide_ph_no = (data.get("guide_ph_no") or "").strip() or None
     guide_name = (data.get("guide_name") or "").strip() or None
@@ -77,9 +85,7 @@ def create_custom_booking():
     guide_from_date = (data.get("guide_from_date") or "").strip() or None
     guide_to_date = (data.get("guide_to_date") or "").strip() or None
 
-    num_seats = data.get("num_seats", 1)
     coupon = (data.get("discount_coupon") or "").strip().upper() or None
-    redeem_points = int(data.get("redeem_points") or 0)
     payment_method = (data.get("payment_method") or "CARD").strip().upper()
     simulate_fail = bool(data.get("simulate_payment_fail", False))
 
@@ -87,7 +93,7 @@ def create_custom_booking():
         return jsonify({"error": "Destination city (to_city) is required"}), 400
     if not transport_type_id and not hotel_name and not guide_name:
         return jsonify({"error": "Select at least one option: Transport, Hotel, or Guide"}), 400
-    if not isinstance(num_seats, int) or not (1 <= num_seats <= 10):
+    if not (1 <= num_seats <= 10):
         return jsonify({"error": "num_seats must be an integer between 1 and 10"}), 400
     if redeem_points < 0:
         return jsonify({"error": "redeem_points cannot be negative"}), 400

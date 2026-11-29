@@ -16,9 +16,13 @@ def register():
     password = data.get("password") or ""
     user_type = (data.get("user_type") or "").strip().upper()
     name = (data.get("name") or "").strip()
-    age = data.get("age")
+    age_raw = data.get("age")
+    try:
+        age = int(age_raw) if age_raw not in (None, "") else None
+    except (TypeError, ValueError):
+        age = None
     college_name = (data.get("college_name") or "").strip()
-    college_city = (data.get("college_city") or "Boston").strip()
+    college_city = (data.get("college_city") or "").strip()
 
     # Vendor fields
     business_name = (data.get("business_name") or "").strip()

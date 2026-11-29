@@ -655,15 +655,18 @@ CREATE PROCEDURE SP_VENDOR_CANCEL_BOOKING(
     OUT p_message      VARCHAR(255)
 )
 BEGIN
-    DECLARE v_status        VARCHAR(20) DEFAULT NULL;
-    DECLARE v_departure_id  INT         DEFAULT NULL;
-    DECLARE v_num_seats     INT         DEFAULT 0;
-    DECLARE v_final_cost    INT         DEFAULT 0;
-    DECLARE v_guide_ph      VARCHAR(15) DEFAULT NULL;
-    DECLARE v_guide_name    VARCHAR(50) DEFAULT NULL;
-    DECLARE v_guide_owner   VARCHAR(50) DEFAULT NULL;
-    DECLARE v_hotel_owner   VARCHAR(50) DEFAULT NULL;
-    DECLARE v_cancel_count  INT         DEFAULT 0;
+    DECLARE v_status         VARCHAR(20) DEFAULT NULL;
+    DECLARE v_user_email     VARCHAR(50) DEFAULT NULL;
+    DECLARE v_user_type      VARCHAR(10) DEFAULT NULL;
+    DECLARE v_points_redeemed INT        DEFAULT 0;
+    DECLARE v_departure_id   INT         DEFAULT NULL;
+    DECLARE v_num_seats      INT         DEFAULT 0;
+    DECLARE v_final_cost     INT         DEFAULT 0;
+    DECLARE v_guide_ph       VARCHAR(15) DEFAULT NULL;
+    DECLARE v_guide_name     VARCHAR(50) DEFAULT NULL;
+    DECLARE v_guide_owner    VARCHAR(50) DEFAULT NULL;
+    DECLARE v_hotel_owner    VARCHAR(50) DEFAULT NULL;
+    DECLARE v_cancel_count   INT         DEFAULT 0;
 
     DECLARE EXIT HANDLER FOR SQLEXCEPTION
     BEGIN
@@ -678,11 +681,14 @@ BEGIN
 
     START TRANSACTION;
 
-    SELECT B.BOOKING_STATUS, B.DEPARTURE_ID, B.NUM_SEATS, B.FINAL_COST,
+    SELECT B.BOOKING_STATUS, B.USER_EMAIL, UA.USER_TYPE, COALESCE(B.POINTS_REDEEMED, 0),
+           B.DEPARTURE_ID, B.NUM_SEATS, B.FINAL_COST,
            TP.GUIDE_PH_NO, TP.GUIDE_NAME, G.OWNER_EMAIL, H.OWNER_EMAIL
-      INTO v_status, v_departure_id, v_num_seats, v_final_cost,
+      INTO v_status, v_user_email, v_user_type, v_points_redeemed,
+           v_departure_id, v_num_seats, v_final_cost,
            v_guide_ph, v_guide_name, v_guide_owner, v_hotel_owner
       FROM BOOKING B
+      JOIN USER_AUTH UA ON UA.EMAIL_ID = B.USER_EMAIL
       JOIN TOUR_PACKAGE TP ON TP.PACKAGE_ID = B.PACKAGE_ID
       LEFT JOIN GUIDE G ON G.PH_NO = TP.GUIDE_PH_NO AND G.NAME = TP.GUIDE_NAME
       LEFT JOIN HOTEL H ON H.CITY = TP.HOTEL_CITY AND H.NAME = TP.HOTEL_NAME
@@ -722,6 +728,16 @@ BEGIN
         UPDATE PAYMENT
            SET PAYMENT_STATUS = 'REFUNDED'
          WHERE BOOKING_ID = p_booking_id AND PAYMENT_STATUS = 'SUCCESS';
+    END IF;
+
+    IF v_points_redeemed > 0 THEN
+        IF v_user_type = 'STUDENT' THEN
+            UPDATE CUSTOMER_STUDENT SET LOYAL_POINTS = LOYAL_POINTS + v_points_redeemed WHERE EMAIL_ID = v_user_email;
+        ELSEIF v_user_type = 'GENERAL' THEN
+            UPDATE CUSTOMER_GENERAL SET LOYAL_POINTS = LOYAL_POINTS + v_points_redeemed WHERE EMAIL_ID = v_user_email;
+        END IF;
+        INSERT INTO LOYALTY_LEDGER (USER_EMAIL, BOOKING_ID, POINTS_DELTA, REASON)
+        VALUES (v_user_email, p_booking_id, v_points_redeemed, 'Vendor cancelled - redeemed points refunded');
     END IF;
 
     SET p_message = 'Booking cancelled by vendor; full refund issued to traveler.';

@@ -47,8 +47,11 @@ def create_report():
     if not reason:
         return jsonify({"error": "reason is required"}), 400
 
-    booking_id_val = int(booking_id) if booking_id not in (None, "") else None
-    package_id_val = int(package_id) if package_id not in (None, "") else None
+    try:
+        booking_id_val = int(booking_id) if booking_id not in (None, "") else None
+        package_id_val = int(package_id) if package_id not in (None, "") else None
+    except (TypeError, ValueError):
+        return jsonify({"error": "booking_id and package_id must be valid integers"}), 400
 
     try:
         with get_db("app") as conn:
