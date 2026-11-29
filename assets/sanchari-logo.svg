@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="240" viewBox="0 0 880 240" role="img" aria-label="SANCHARI — Tour Package and Travel Management System">
+  <rect x="0" y="0" width="880" height="240" fill="#201d1d" />
+  <g fill="#fdfcfc" font-family="'JetBrains Mono', 'Cascadia Mono', 'Consolas', 'DejaVu Sans Mono', monospace" font-size="18" text-anchor="middle">
+    <text x="440" y="64">███████╗&#160;█████╗&#160;███╗&#160;&#160;&#160;██╗&#160;██████╗██╗&#160;&#160;██╗&#160;█████╗&#160;██████╗&#160;██╗</text>
+    <text x="440" y="85">██╔════╝██╔══██╗████╗&#160;&#160;██║██╔════╝██║&#160;&#160;██║██╔══██╗██╔══██╗██║</text>
+    <text x="440" y="106">███████╗███████║██╔██╗&#160;██║██║&#160;&#160;&#160;&#160;&#160;███████║███████║██████╔╝██║</text>
+    <text x="440" y="127">╚════██║██╔══██║██║╚██╗██║██║&#160;&#160;&#160;&#160;&#160;██╔══██║██╔══██║██╔══██╗██║</text>
+    <text x="440" y="148">███████║██║&#160;&#160;██║██║&#160;╚████║╚██████╗██║&#160;&#160;██║██║&#160;&#160;██║██║&#160;&#160;██║██║</text>
+    <text x="440" y="169">╚══════╝╚═╝&#160;&#160;╚═╝╚═╝&#160;&#160;╚═══╝&#160;╚═════╝╚═╝&#160;&#160;╚═╝╚═╝&#160;&#160;╚═╝╚═╝&#160;&#160;╚═╝╚═╝</text>
+  </g>
+  <text x="440" y="206" fill="#9a9898" font-family="'JetBrains Mono', 'Cascadia Mono', 'Consolas', monospace" font-size="13" text-anchor="middle">
+    Curated tour packages with flights, trains, buses, verified local guides, and hotels
+  </text>
+</svg>
