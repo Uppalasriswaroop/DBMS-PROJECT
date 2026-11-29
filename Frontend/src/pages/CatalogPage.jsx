@@ -54,7 +54,7 @@ export default function CatalogPage() {
 
       const qs = params.toString();
       const data = await apiFetch(`/api/packages${qs ? `?${qs}` : ""}`);
-      setPackages(data);
+      setPackages(Array.isArray(data) ? data : []);
     } catch (err) {
       setError(err.message);
     } finally {
@@ -74,7 +74,9 @@ export default function CatalogPage() {
 
   useEffect(() => {
     loadPackages();
-    apiFetch("/api/transports").then(setTransports).catch(() => {});
+    apiFetch("/api/transports")
+      .then((t) => setTransports(Array.isArray(t) ? t : []))
+      .catch(() => {});
     if (user?.user_type === "STUDENT") {
       setCollegeCity("Jabalpur");
       loadHiddenGems("Jabalpur");

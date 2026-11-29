@@ -34,7 +34,17 @@ export async function apiFetch(path, options = {}) {
 
   const url = path.startsWith("http") ? path : `${API_BASE}${path}`;
   const res = await fetch(url, { ...options, headers });
-  const data = await res.json().catch(() => ({}));
+  const text = await res.text();
+  let data = {};
+  if (text) {
+    try {
+      data = JSON.parse(text);
+    } catch {
+      if (res.ok) {
+        throw new Error("API returned non-JSON response. Ensure VITE_API_URL points to your Railway backend.");
+      }
+    }
+  }
   if (!res.ok) {
     throw new Error(data.error || data.details || `Request failed (${res.status})`);
   }
