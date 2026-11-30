@@ -89,6 +89,8 @@ def add_vendor_guide():
 
     if not ph_no or not name or not city or cost is None or guide_duration is None:
         return jsonify({"error": "ph_no, name, city, cost, and guide_duration are required"}), 400
+    if not (len(ph_no) == 10 and ph_no.isdigit()):
+        return jsonify({"error": "ph_no must be an exact 10-digit phone number"}), 400
 
     try:
         with get_db("app") as conn:

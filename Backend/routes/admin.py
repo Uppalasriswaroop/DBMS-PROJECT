@@ -36,6 +36,9 @@ def add_guide():
     required = ("ph_no", "name", "email_id", "city", "cost", "guide_duration")
     if any(data.get(k) in (None, "") for k in required):
         return jsonify({"error": f"Required fields: {', '.join(required)}"}), 400
+    ph_no = str(data["ph_no"]).strip()
+    if not (len(ph_no) == 10 and ph_no.isdigit()):
+        return jsonify({"error": "ph_no must be an exact 10-digit phone number"}), 400
     try:
         with get_db("admin") as conn:
             cur = conn.cursor()
@@ -110,6 +113,9 @@ def create_package():
     )
     if any(data.get(k) in (None, "") for k in required):
         return jsonify({"error": f"Required fields: {', '.join(required)}"}), 400
+    guide_ph_no = str(data["guide_ph_no"]).strip()
+    if not (len(guide_ph_no) == 10 and guide_ph_no.isdigit()):
+        return jsonify({"error": "guide_ph_no must be an exact 10-digit phone number"}), 400
     try:
         with get_db("admin") as conn:
             cur = conn.cursor()

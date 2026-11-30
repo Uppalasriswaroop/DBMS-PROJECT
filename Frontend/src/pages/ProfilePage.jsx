@@ -127,7 +127,9 @@ export default function ProfilePage() {
                   id="prof_vphone"
                   className="input"
                   minLength={10}
-                  maxLength={15}
+                  maxLength={10}
+                  pattern="[0-9]{10}"
+                  title="Enter an exact 10-digit phone number"
                   value={vendorPhone}
                   onChange={(e) => setVendorPhone(e.target.value)}
                   required

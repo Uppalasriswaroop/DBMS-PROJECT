@@ -391,7 +391,7 @@ export default function AdminPage() {
               <div className="form-grid" style={{ gridTemplateColumns: "repeat(2, minmax(0, 1fr))", marginBottom: 16 }}>
                 <div className="field">
                   <label className="field-label">Phone</label>
-                  <input className="input" minLength={10} maxLength={15} placeholder="10-digit phone" value={guideForm.ph_no} onChange={(e) => setGuideForm({ ...guideForm, ph_no: e.target.value })} required />
+                  <input className="input" minLength={10} maxLength={10} pattern="[0-9]{10}" title="Enter an exact 10-digit phone number" placeholder="10-digit phone" value={guideForm.ph_no} onChange={(e) => setGuideForm({ ...guideForm, ph_no: e.target.value })} required />
                 </div>
                 <div className="field">
                   <label className="field-label">Name</label>
@@ -502,7 +502,7 @@ export default function AdminPage() {
                 </div>
                 <div className="field">
                   <label className="field-label">Guide Phone</label>
-                  <input className="input" placeholder="Guide phone" value={pkgForm.guide_ph_no} onChange={(e) => setPkgForm({ ...pkgForm, guide_ph_no: e.target.value })} required />
+                  <input className="input" minLength={10} maxLength={10} pattern="[0-9]{10}" title="Enter an exact 10-digit phone number" placeholder="Guide phone" value={pkgForm.guide_ph_no} onChange={(e) => setPkgForm({ ...pkgForm, guide_ph_no: e.target.value })} required />
                 </div>
                 <div className="field">
                   <label className="field-label">Guide Name</label>

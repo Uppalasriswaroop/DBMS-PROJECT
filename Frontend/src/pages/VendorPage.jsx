@@ -337,7 +337,9 @@ export default function VendorPage() {
                 <input
                   className="input"
                   minLength={10}
-                  maxLength={15}
+                  maxLength={10}
+                  pattern="[0-9]{10}"
+                  title="Enter an exact 10-digit phone number"
                   placeholder="e.g. 9876501234"
                   value={guideForm.ph_no}
                   onChange={(e) => setGuideForm({ ...guideForm, ph_no: e.target.value })}

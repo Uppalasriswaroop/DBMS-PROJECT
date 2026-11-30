@@ -44,8 +44,8 @@ def register():
         elif not (18 <= age <= 120):
             return jsonify({"error": "General traveler age must be between 18 and 120"}), 400
     elif user_type == "VENDOR":
-        if not business_name or vendor_type not in ("HOTEL_OWNER", "GUIDE", "BOTH") or not vendor_city or len(vendor_phone) < 10:
-            return jsonify({"error": "business_name, vendor_type (HOTEL_OWNER, GUIDE, BOTH), city, and phone (>= 10 chars) are required"}), 400
+        if not business_name or vendor_type not in ("HOTEL_OWNER", "GUIDE", "BOTH") or not vendor_city or not (len(vendor_phone) == 10 and vendor_phone.isdigit()):
+            return jsonify({"error": "business_name, vendor_type (HOTEL_OWNER, GUIDE, BOTH), city, and exact 10-digit phone are required"}), 400
 
     pw_hash = bcrypt.hashpw(password.encode("utf-8"), bcrypt.gensalt()).decode("utf-8")
 
@@ -170,8 +170,8 @@ def update_profile():
         vendor_type = (data.get("vendor_type") or "").strip().upper()
         city = (data.get("city") or "").strip()
         phone = (data.get("phone") or "").strip()
-        if not business_name or vendor_type not in ("HOTEL_OWNER", "GUIDE", "BOTH") or not city or len(phone) < 10:
-            return jsonify({"error": "business_name, valid vendor_type, city, and phone (>= 10 chars) are required"}), 400
+        if not business_name or vendor_type not in ("HOTEL_OWNER", "GUIDE", "BOTH") or not city or not (len(phone) == 10 and phone.isdigit()):
+            return jsonify({"error": "business_name, valid vendor_type, city, and exact 10-digit phone are required"}), 400
         try:
             with get_db("app") as conn:
                 cur = conn.cursor()

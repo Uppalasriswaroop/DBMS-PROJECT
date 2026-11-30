@@ -185,7 +185,9 @@ export default function AuthPage() {
                       id="vendor_phone"
                       className="input"
                       minLength={10}
-                      maxLength={15}
+                      maxLength={10}
+                      pattern="[0-9]{10}"
+                      title="Enter an exact 10-digit phone number"
                       placeholder="10-digit phone"
                       value={vendorPhone}
                       onChange={(e) => setVendorPhone(e.target.value)}
