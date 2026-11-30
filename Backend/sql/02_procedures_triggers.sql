@@ -401,6 +401,30 @@ BEGIN
             CONCAT('pct=', NEW.DISCOUNT_PERCENTAGE, ' student_only=', NEW.STUDENT_ONLY));
 END//
 
+CREATE TRIGGER TRG_AUDIT_GUIDE_AI AFTER INSERT ON GUIDE FOR EACH ROW
+BEGIN
+    INSERT INTO AUDIT_LOG (TABLE_NAME, ACTION_TYPE, RECORD_KEY, CHANGED_BY, DETAILS)
+    VALUES ('GUIDE', 'INSERT', LEFT(CONCAT(NEW.NAME, ' (', NEW.PH_NO, ')'), 100),
+            LEFT(COALESCE(NEW.OWNER_EMAIL, USER()), 50),
+            LEFT(CONCAT('City=', NEW.CITY, ', Cost=', NEW.COST, ', Duration=', NEW.GUIDE_DURATION, 'd, Email=', NEW.EMAIL_ID), 255));
+END//
+
+CREATE TRIGGER TRG_AUDIT_GUIDE_AU AFTER UPDATE ON GUIDE FOR EACH ROW
+BEGIN
+    INSERT INTO AUDIT_LOG (TABLE_NAME, ACTION_TYPE, RECORD_KEY, CHANGED_BY, DETAILS)
+    VALUES ('GUIDE', 'UPDATE', LEFT(CONCAT(NEW.NAME, ' (', NEW.PH_NO, ')'), 100),
+            LEFT(COALESCE(NEW.OWNER_EMAIL, USER()), 50),
+            LEFT(CONCAT('City=', NEW.CITY, ', Cost ', OLD.COST, '->', NEW.COST, ', Rating ', OLD.RATING, '->', NEW.RATING, ', Cancels=', NEW.VENDOR_CANCEL_COUNT), 255));
+END//
+
+CREATE TRIGGER TRG_AUDIT_GUIDE_AD AFTER DELETE ON GUIDE FOR EACH ROW
+BEGIN
+    INSERT INTO AUDIT_LOG (TABLE_NAME, ACTION_TYPE, RECORD_KEY, CHANGED_BY, DETAILS)
+    VALUES ('GUIDE', 'DELETE', LEFT(CONCAT(OLD.NAME, ' (', OLD.PH_NO, ')'), 100),
+            LEFT(COALESCE(OLD.OWNER_EMAIL, USER()), 50),
+            LEFT(CONCAT('Removed guide in ', OLD.CITY, ', Email=', OLD.EMAIL_ID), 255));
+END//
+
 -- ----------------------------------------------------------------------------
 -- 7. Stored Procedures (Atomic Booking, Cancellation, Trip Completion)
 -- ----------------------------------------------------------------------------

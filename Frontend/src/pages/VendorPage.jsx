@@ -18,6 +18,9 @@ export default function VendorPage() {
 
   const [cancelBookingId, setCancelBookingId] = useState(null);
   const [cancelReason, setCancelReason] = useState("");
+  const [reportBookingId, setReportBookingId] = useState(null);
+  const [reportReason, setReportReason] = useState("");
+  const [myReports, setMyReports] = useState([]);
   const [activeRegForm, setActiveRegForm] = useState(null);
 
   const [msg, setMsg] = useState("");
@@ -25,12 +28,14 @@ export default function VendorPage() {
 
   const loadListings = async () => {
     try {
-      const [res, bRows] = await Promise.all([
+      const [res, bRows, rRows] = await Promise.all([
         apiFetch("/api/vendor/listings"),
         apiFetch("/api/vendor/bookings"),
+        apiFetch("/api/reports/my").catch(() => []),
       ]);
       setData(res);
       setBookings(bRows);
+      setMyReports(Array.isArray(rRows) ? rRows : []);
 
       const hDrafts = {};
       res.hotels.forEach((h) => {
@@ -163,6 +168,33 @@ export default function VendorPage() {
       setMsg(`[x] Booking #${bookingId}: ${res.message}`);
       setCancelBookingId(null);
       setCancelReason("");
+      await loadListings();
+    } catch (e2) {
+      setErr(e2.message);
+    }
+  };
+
+  const handleReportCustomer = async (booking) => {
+    setMsg("");
+    setErr("");
+    if (!reportReason.trim()) {
+      setErr("Please enter a reason for reporting this customer.");
+      return;
+    }
+    try {
+      const res = await apiFetch("/api/reports", {
+        method: "POST",
+        body: JSON.stringify({
+          booking_id: booking.BOOKING_ID,
+          package_id: booking.PACKAGE_ID,
+          report_category: "CUSTOMER",
+          target_name: booking.USER_EMAIL,
+          reason: reportReason.trim(),
+        }),
+      });
+      setMsg(`[x] Report #${res.report_id} filed against ${booking.USER_EMAIL} and sent to Admin.`);
+      setReportBookingId(null);
+      setReportReason("");
       await loadListings();
     } catch (e2) {
       setErr(e2.message);
@@ -412,19 +444,65 @@ export default function VendorPage() {
                   )}
                 </div>
 
-                {(b.BOOKING_STATUS === "CONFIRMED" || b.BOOKING_STATUS === "PENDING") && (
+                <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
                   <button
                     type="button"
-                    className="btn btn-danger"
+                    className="btn btn-secondary"
                     onClick={() => {
-                      setCancelBookingId(cancelBookingId === b.BOOKING_ID ? null : b.BOOKING_ID);
-                      setCancelReason("");
+                      setCancelBookingId(null);
+                      setReportBookingId(reportBookingId === b.BOOKING_ID ? null : b.BOOKING_ID);
+                      setReportReason("");
                     }}
                   >
-                    {cancelBookingId === b.BOOKING_ID ? "Close" : "Cancel Booking"}
+                    {reportBookingId === b.BOOKING_ID ? "Close" : "Report Customer"}
                   </button>
-                )}
+                  {(b.BOOKING_STATUS === "CONFIRMED" || b.BOOKING_STATUS === "PENDING") && (
+                    <button
+                      type="button"
+                      className="btn btn-danger"
+                      onClick={() => {
+                        setReportBookingId(null);
+                        setCancelBookingId(cancelBookingId === b.BOOKING_ID ? null : b.BOOKING_ID);
+                        setCancelReason("");
+                      }}
+                    >
+                      {cancelBookingId === b.BOOKING_ID ? "Close" : "Cancel Booking"}
+                    </button>
+                  )}
+                </div>
               </div>
+
+              {reportBookingId === b.BOOKING_ID && (
+                <div className="soft-box" style={{ marginTop: 12 }}>
+                  <div className="field" style={{ marginBottom: 10 }}>
+                    <label className="field-label">
+                      Report Customer ({b.USER_EMAIL}) — Visible to Admin
+                    </label>
+                    <input
+                      className="input"
+                      placeholder="Describe the issue with this customer (e.g. no-show, misconduct, damage)..."
+                      value={reportReason}
+                      onChange={(e) => setReportReason(e.target.value)}
+                    />
+                  </div>
+                  <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+                    <button
+                      type="button"
+                      className="btn btn-primary"
+                      onClick={() => handleReportCustomer(b)}
+                    >
+                      Submit Report to Admin
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-secondary"
+                      onClick={() => setReportBookingId(null)}
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                </div>
+              )}
 
               {cancelBookingId === b.BOOKING_ID && (
                 <div className="soft-box" style={{ marginTop: 12 }}>
@@ -582,6 +660,40 @@ export default function VendorPage() {
           )}
         </section>
       )}
+
+      <section className="section-block">
+        <h2 className="section-label">[+] Your Customer Reports ({myReports.length})</h2>
+        {myReports.length === 0 ? (
+          <p style={{ color: "var(--mute)" }}>No customer reports filed yet.</p>
+        ) : (
+          myReports.map((r) => (
+            <div key={r.REPORT_ID} className="list-row">
+              <div className="list-row-main">
+                <div className="list-row-title" style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+                  <span>Report #{r.REPORT_ID}</span>
+                  <span className="badge">{r.REPORT_CATEGORY}</span>
+                  <span className={`badge ${r.STATUS === "RESOLVED" ? "badge-success" : r.STATUS === "DISMISSED" ? "badge-danger" : "badge-warning"}`}>
+                    {r.STATUS}
+                  </span>
+                </div>
+                <div className="list-row-meta">
+                  Customer: <strong>{r.TARGET_NAME || "N/A"}</strong>
+                  {r.BOOKING_ID ? ` · Booking #${r.BOOKING_ID}` : ""}
+                  {` · ${r.CREATED_AT}`}
+                </div>
+                <div className="list-row-meta" style={{ color: "var(--ink)" }}>
+                  {r.REASON}
+                </div>
+                {r.ADMIN_NOTES && (
+                  <div className="list-row-meta" style={{ color: "var(--accent)" }}>
+                    Admin notes: {r.ADMIN_NOTES}
+                  </div>
+                )}
+              </div>
+            </div>
+          ))
+        )}
+      </section>
     </div>
   );
 }

@@ -41,6 +41,7 @@ export default function AdminPage() {
     ACTION_TYPE: "",
     RECORD_KEY: "",
     CHANGED_BY: "",
+    GUIDE_INFO: "",
     DETAILS: "",
     CREATED_AT: "",
   });
@@ -181,7 +182,7 @@ export default function AdminPage() {
         <div>
           <h1 className="display-xl" style={{ marginBottom: 6 }}>Admin Console</h1>
           <p style={{ color: "var(--mute)", margin: 0, fontSize: 16 }}>
-            Manage catalog, departures, coupons, student trip reports, vendor cancellations, and audit logs.
+            Manage catalog, departures, coupons, trip &amp; customer reports, vendor cancellations, and audit logs.
           </p>
         </div>
         <span className="badge badge-dark">ADMINISTRATION</span>
@@ -202,7 +203,7 @@ export default function AdminPage() {
         </button>
         <button type="button" className={`btn-tab icon-inline ${tab === "trip-reports" ? "active" : ""}`} onClick={() => setTab("trip-reports")}>
           <Flag size={16} />
-          <span>Trip Reports</span>
+          <span>Trip &amp; Customer Reports</span>
         </button>
         <button type="button" className={`btn-tab icon-inline ${tab === "cancellations" ? "active" : ""}`} onClick={() => setTab("cancellations")}>
           <Prohibit size={16} />
@@ -725,7 +726,7 @@ export default function AdminPage() {
 
       {tab === "trip-reports" && (
         <section className="section-block" style={{ marginTop: 12 }}>
-          <h2 className="section-label">[+] Student &amp; Traveler Trip Reports ({tripReports.length})</h2>
+          <h2 className="section-label">[+] Trip &amp; Customer Reports ({tripReports.length})</h2>
           {tripReports.length === 0 ? (
             <p style={{ color: "var(--mute)" }}>[-] No trip reports submitted yet.</p>
           ) : (
@@ -1201,6 +1202,7 @@ export default function AdminPage() {
             if (auditFilters.ACTION_TYPE && a.ACTION_TYPE !== auditFilters.ACTION_TYPE) return false;
             if (auditFilters.RECORD_KEY && !String(a.RECORD_KEY || "").toLowerCase().includes(auditFilters.RECORD_KEY.trim().toLowerCase())) return false;
             if (auditFilters.CHANGED_BY && a.CHANGED_BY !== auditFilters.CHANGED_BY) return false;
+            if (auditFilters.GUIDE_INFO && !String(a.GUIDE_INFO || "").toLowerCase().includes(auditFilters.GUIDE_INFO.trim().toLowerCase())) return false;
             if (auditFilters.DETAILS && !String(a.DETAILS || "").toLowerCase().includes(auditFilters.DETAILS.trim().toLowerCase())) return false;
             if (auditFilters.CREATED_AT && !String(a.CREATED_AT || "").toLowerCase().includes(auditFilters.CREATED_AT.trim().toLowerCase())) return false;
             return true;
@@ -1238,6 +1240,7 @@ export default function AdminPage() {
                       ACTION_TYPE: "",
                       RECORD_KEY: "",
                       CHANGED_BY: "",
+                      GUIDE_INFO: "",
                       DETAILS: "",
                       CREATED_AT: "",
                     })
@@ -1256,6 +1259,7 @@ export default function AdminPage() {
                     <th style={{ cursor: "pointer" }} onClick={() => toggleSort("ACTION_TYPE")}>Action{sortLabel("ACTION_TYPE")}</th>
                     <th style={{ cursor: "pointer" }} onClick={() => toggleSort("RECORD_KEY")}>Key{sortLabel("RECORD_KEY")}</th>
                     <th style={{ cursor: "pointer" }} onClick={() => toggleSort("CHANGED_BY")}>By{sortLabel("CHANGED_BY")}</th>
+                    <th style={{ cursor: "pointer" }} onClick={() => toggleSort("GUIDE_INFO")}>Guide{sortLabel("GUIDE_INFO")}</th>
                     <th style={{ cursor: "pointer" }} onClick={() => toggleSort("DETAILS")}>Details{sortLabel("DETAILS")}</th>
                     <th style={{ cursor: "pointer" }} onClick={() => toggleSort("CREATED_AT")}>Time{sortLabel("CREATED_AT")}</th>
                   </tr>
@@ -1320,6 +1324,15 @@ export default function AdminPage() {
                     <th>
                       <input
                         className="input"
+                        style={{ height: 38, minWidth: 150, padding: "6px 8px", fontSize: 14 }}
+                        placeholder="Filter Guide"
+                        value={auditFilters.GUIDE_INFO}
+                        onChange={(e) => setAuditFilters({ ...auditFilters, GUIDE_INFO: e.target.value })}
+                      />
+                    </th>
+                    <th>
+                      <input
+                        className="input"
                         style={{ height: 38, minWidth: 140, padding: "6px 8px", fontSize: 14 }}
                         placeholder="Filter Details"
                         value={auditFilters.DETAILS}
@@ -1340,13 +1353,15 @@ export default function AdminPage() {
                 <tbody>
                   {filteredLogs.length === 0 ? (
                     <tr>
-                      <td colSpan={7} style={{ color: "var(--mute)" }}>[-] No matching audit log entries.</td>
+                      <td colSpan={8} style={{ color: "var(--mute)" }}>[-] No matching audit log entries.</td>
                     </tr>
                   ) : (
                     filteredLogs.map((a) => (
                       <tr key={a.AUDIT_ID}>
                         <td>#{a.AUDIT_ID}</td><td>{a.TABLE_NAME}</td><td>{a.ACTION_TYPE}</td>
-                        <td>{a.RECORD_KEY}</td><td>{a.CHANGED_BY}</td><td>{a.DETAILS}</td><td>{a.CREATED_AT}</td>
+                        <td>{a.RECORD_KEY}</td><td>{a.CHANGED_BY}</td>
+                        <td>{a.GUIDE_INFO || "—"}</td>
+                        <td>{a.DETAILS}</td><td>{a.CREATED_AT}</td>
                       </tr>
                     ))
                   )}

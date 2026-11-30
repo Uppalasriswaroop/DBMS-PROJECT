@@ -289,13 +289,44 @@ def get_audit_logs():
         with get_db("admin") as conn:
             cur = conn.cursor(dictionary=True)
             cur.execute(
-                "SELECT * FROM AUDIT_LOG ORDER BY CREATED_AT DESC, AUDIT_ID DESC LIMIT %s",
+                """SELECT A.AUDIT_ID, A.TABLE_NAME, A.ACTION_TYPE, A.RECORD_KEY,
+                          A.CHANGED_BY, A.DETAILS, A.CREATED_AT,
+                          COALESCE(GB.NAME, GP.NAME, GG.NAME) AS GUIDE_NAME,
+                          COALESCE(GB.PH_NO, GP.PH_NO, GG.PH_NO) AS GUIDE_PHONE,
+                          COALESCE(GB.CITY, GP.CITY, GG.CITY) AS GUIDE_CITY,
+                          COALESCE(GB.RATING, GP.RATING, GG.RATING) AS GUIDE_RATING
+                     FROM AUDIT_LOG A
+                     LEFT JOIN BOOKING B
+                       ON A.TABLE_NAME = 'BOOKING'
+                      AND A.RECORD_KEY REGEXP '^[0-9]+$'
+                      AND B.BOOKING_ID = CAST(A.RECORD_KEY AS UNSIGNED)
+                     LEFT JOIN TOUR_PACKAGE TPB
+                       ON TPB.PACKAGE_ID = B.PACKAGE_ID
+                     LEFT JOIN GUIDE GB
+                       ON GB.PH_NO = TPB.GUIDE_PH_NO AND GB.NAME = TPB.GUIDE_NAME
+                     LEFT JOIN TOUR_PACKAGE TPP
+                       ON A.TABLE_NAME = 'TOUR_PACKAGE'
+                      AND A.RECORD_KEY REGEXP '^[0-9]+$'
+                      AND TPP.PACKAGE_ID = CAST(A.RECORD_KEY AS UNSIGNED)
+                     LEFT JOIN GUIDE GP
+                       ON GP.PH_NO = TPP.GUIDE_PH_NO AND GP.NAME = TPP.GUIDE_NAME
+                     LEFT JOIN GUIDE GG
+                       ON A.TABLE_NAME = 'GUIDE'
+                      AND A.RECORD_KEY = CONCAT(GG.NAME, ' (', GG.PH_NO, ')')
+                    ORDER BY A.CREATED_AT DESC, A.AUDIT_ID DESC
+                    LIMIT %s""",
                 (max(1, min(limit, 500)),),
             )
-            rows = cur.fetchall()
+            rows = serialize_rows(cur.fetchall())
+            for r in rows:
+                if r.get("GUIDE_NAME"):
+                    rating_val = float(r.get("GUIDE_RATING") or 0)
+                    r["GUIDE_INFO"] = f"{r['GUIDE_NAME']} ({r['GUIDE_PHONE']} · {r['GUIDE_CITY']} · {rating_val:.2f}/5)"
+                else:
+                    r["GUIDE_INFO"] = ""
     except mysql.connector.Error as err:
         return mysql_error_response(err)
-    return jsonify(serialize_rows(rows)), 200
+    return jsonify(rows), 200
 
 
 
