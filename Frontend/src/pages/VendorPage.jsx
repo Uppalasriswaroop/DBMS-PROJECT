@@ -265,143 +265,145 @@ export default function VendorPage() {
         <div style={{ maxWidth: 640, margin: "0 auto" }}>
           {canHotel && activeRegForm === "hotel" && (
             <form className="soft-box" onSubmit={handleAddHotel}>
-            <div className="section-label icon-inline">
-              <Buildings size={16} />
-              <span>[+] Register Your Hotel / Restaurant</span>
-            </div>
-            <div className="form-grid" style={{ marginBottom: 10 }}>
-              <div className="field">
-                <label className="field-label">City</label>
+              <div className="section-label icon-inline">
+                <Buildings size={16} />
+                <span>[+] Register Your Hotel / Restaurant</span>
+              </div>
+              <div className="form-grid" style={{ marginBottom: 10 }}>
+                <div className="field">
+                  <label className="field-label">City</label>
+                  <input
+                    className="input"
+                    value={hotelForm.city}
+                    onChange={(e) => setHotelForm({ ...hotelForm, city: e.target.value })}
+                    required
+                  />
+                </div>
+                <div className="field">
+                  <label className="field-label">Hotel / Restaurant Name</label>
+                  <input
+                    className="input"
+                    placeholder="e.g. Coffee Mist Resort"
+                    value={hotelForm.name}
+                    onChange={(e) => setHotelForm({ ...hotelForm, name: e.target.value })}
+                    required
+                  />
+                </div>
+                <div className="field">
+                  <label className="field-label">Price / Night (₹)</label>
+                  <input
+                    type="number"
+                    min="1"
+                    className="input"
+                    value={hotelForm.price_per_night}
+                    onChange={(e) => setHotelForm({ ...hotelForm, price_per_night: e.target.value })}
+                    required
+                  />
+                </div>
+                <div className="field">
+                  <label className="field-label">Loyalty Points</label>
+                  <input
+                    type="number"
+                    min="0"
+                    max="1000"
+                    className="input"
+                    value={hotelForm.loyal_points}
+                    onChange={(e) => setHotelForm({ ...hotelForm, loyal_points: e.target.value })}
+                  />
+                </div>
+              </div>
+              <div className="field" style={{ marginBottom: 12 }}>
+                <label className="field-label">Description</label>
                 <input
                   className="input"
-                  value={hotelForm.city}
-                  onChange={(e) => setHotelForm({ ...hotelForm, city: e.target.value })}
-                  required
+                  placeholder="Amenities, location highlights..."
+                  value={hotelForm.review}
+                  onChange={(e) => setHotelForm({ ...hotelForm, review: e.target.value })}
                 />
               </div>
-              <div className="field">
-                <label className="field-label">Hotel / Restaurant Name</label>
-                <input
-                  className="input"
-                  placeholder="e.g. Coffee Mist Resort"
-                  value={hotelForm.name}
-                  onChange={(e) => setHotelForm({ ...hotelForm, name: e.target.value })}
-                  required
-                />
-              </div>
-              <div className="field">
-                <label className="field-label">Price / Night (₹)</label>
-                <input
-                  type="number"
-                  min="1"
-                  className="input"
-                  value={hotelForm.price_per_night}
-                  onChange={(e) => setHotelForm({ ...hotelForm, price_per_night: e.target.value })}
-                  required
-                />
-              </div>
-              <div className="field">
-                <label className="field-label">Loyalty Points</label>
-                <input
-                  type="number"
-                  min="0"
-                  max="1000"
-                  className="input"
-                  value={hotelForm.loyal_points}
-                  onChange={(e) => setHotelForm({ ...hotelForm, loyal_points: e.target.value })}
-                />
-              </div>
-            </div>
-            <div className="field" style={{ marginBottom: 12 }}>
-              <label className="field-label">Description</label>
-              <input
-                className="input"
-                placeholder="Amenities, location highlights..."
-                value={hotelForm.review}
-                onChange={(e) => setHotelForm({ ...hotelForm, review: e.target.value })}
-              />
-            </div>
-            <button type="submit" className="btn btn-primary">Add Hotel</button>
-          </form>
-        )}
+              <button type="submit" className="btn btn-primary">Add Hotel</button>
+            </form>
+          )}
 
-        {canGuide && activeRegForm === "guide" && (
-          <form className="soft-box" onSubmit={handleAddGuide}>
-            <div className="section-label icon-inline">
-              <Compass size={16} />
-              <span>[+] Register as a Guide</span>
-            </div>
-            <div className="form-grid" style={{ marginBottom: 12 }}>
-              <div className="field">
-                <label className="field-label">Phone Number</label>
-                <input
-                  className="input"
-                  minLength={10}
-                  maxLength={10}
-                  pattern="[0-9]{10}"
-                  title="Enter an exact 10-digit phone number"
-                  placeholder="e.g. 9876501234"
-                  value={guideForm.ph_no}
-                  onChange={(e) => setGuideForm({ ...guideForm, ph_no: e.target.value })}
-                  required
-                />
+          {canGuide && activeRegForm === "guide" && (
+            <form className="soft-box" onSubmit={handleAddGuide}>
+              <div className="section-label icon-inline">
+                <Compass size={16} />
+                <span>[+] Register as a Guide</span>
               </div>
-              <div className="field">
-                <label className="field-label">Guide Name</label>
-                <input
-                  className="input"
-                  placeholder="e.g. Karthik Bopanna"
-                  value={guideForm.name}
-                  onChange={(e) => setGuideForm({ ...guideForm, name: e.target.value })}
-                  required
-                />
+              <div className="form-grid" style={{ marginBottom: 12 }}>
+                <div className="field">
+                  <label className="field-label">Phone Number</label>
+                  <input
+                    className="input"
+                    minLength={10}
+                    maxLength={10}
+                    pattern="[0-9]{10}"
+                    title="Enter an exact 10-digit phone number"
+                    placeholder="e.g. 9876501234"
+                    value={guideForm.ph_no}
+                    onChange={(e) => setGuideForm({ ...guideForm, ph_no: e.target.value })}
+                    required
+                  />
+                </div>
+                <div className="field">
+                  <label className="field-label">Guide Name</label>
+                  <input
+                    className="input"
+                    pattern="[A-Za-z][A-Za-z .-]*"
+                    title="Guide name must contain only letters and spaces (no numbers)"
+                    placeholder="e.g. Karthik Bopanna"
+                    value={guideForm.name}
+                    onChange={(e) => setGuideForm({ ...guideForm, name: e.target.value.replace(/[^A-Za-z .-]/g, "") })}
+                    required
+                  />
+                </div>
+                <div className="field">
+                  <label className="field-label">City</label>
+                  <input
+                    className="input"
+                    value={guideForm.city}
+                    onChange={(e) => setGuideForm({ ...guideForm, city: e.target.value })}
+                    required
+                  />
+                </div>
+                <div className="field">
+                  <label className="field-label">Contact Email</label>
+                  <input
+                    type="email"
+                    className="input"
+                    value={guideForm.email_id}
+                    onChange={(e) => setGuideForm({ ...guideForm, email_id: e.target.value })}
+                    required
+                  />
+                </div>
+                <div className="field">
+                  <label className="field-label">Cost (₹)</label>
+                  <input
+                    type="number"
+                    min="0"
+                    className="input"
+                    value={guideForm.cost}
+                    onChange={(e) => setGuideForm({ ...guideForm, cost: e.target.value })}
+                    required
+                  />
+                </div>
+                <div className="field">
+                  <label className="field-label">Duration (days)</label>
+                  <input
+                    type="number"
+                    min="1"
+                    max="30"
+                    className="input"
+                    value={guideForm.guide_duration}
+                    onChange={(e) => setGuideForm({ ...guideForm, guide_duration: e.target.value })}
+                    required
+                  />
+                </div>
               </div>
-              <div className="field">
-                <label className="field-label">City</label>
-                <input
-                  className="input"
-                  value={guideForm.city}
-                  onChange={(e) => setGuideForm({ ...guideForm, city: e.target.value })}
-                  required
-                />
-              </div>
-              <div className="field">
-                <label className="field-label">Contact Email</label>
-                <input
-                  type="email"
-                  className="input"
-                  value={guideForm.email_id}
-                  onChange={(e) => setGuideForm({ ...guideForm, email_id: e.target.value })}
-                  required
-                />
-              </div>
-              <div className="field">
-                <label className="field-label">Cost (₹)</label>
-                <input
-                  type="number"
-                  min="0"
-                  className="input"
-                  value={guideForm.cost}
-                  onChange={(e) => setGuideForm({ ...guideForm, cost: e.target.value })}
-                  required
-                />
-              </div>
-              <div className="field">
-                <label className="field-label">Duration (days)</label>
-                <input
-                  type="number"
-                  min="1"
-                  max="30"
-                  className="input"
-                  value={guideForm.guide_duration}
-                  onChange={(e) => setGuideForm({ ...guideForm, guide_duration: e.target.value })}
-                  required
-                />
-              </div>
-            </div>
-            <button type="submit" className="btn btn-primary">Register Guide</button>
-          </form>
-        )}
+              <button type="submit" className="btn btn-primary">Register Guide</button>
+            </form>
+          )}
         </div>
       )}
 

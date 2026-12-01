@@ -1,11 +1,13 @@
 """Vendor portal routes: business profile, hotel owner listings, and guide registrations."""
 
+import re
 from flask import Blueprint, request, jsonify, g
 import mysql.connector
 from db import get_db, serialize_row, serialize_rows, mysql_error_response
 from auth_utils import role_required
 
 vendor_bp = Blueprint("vendor", __name__, url_prefix="/api/vendor")
+NAME_RE = re.compile(r"^[A-Za-z][A-Za-z .-]*$")
 
 
 @vendor_bp.get("/listings")
@@ -91,6 +93,8 @@ def add_vendor_guide():
         return jsonify({"error": "ph_no, name, city, cost, and guide_duration are required"}), 400
     if not (len(ph_no) == 10 and ph_no.isdigit()):
         return jsonify({"error": "ph_no must be an exact 10-digit phone number"}), 400
+    if not NAME_RE.fullmatch(name):
+        return jsonify({"error": "Guide name must contain only letters and spaces (no numbers)"}), 400
 
     try:
         with get_db("app") as conn:

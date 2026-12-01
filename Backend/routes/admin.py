@@ -1,11 +1,13 @@
 """Admin management, audit log, and report view routes."""
 
+import re
 from flask import Blueprint, request, jsonify
 import mysql.connector
 from db import get_db, serialize_rows, mysql_error_response
 from auth_utils import role_required
 
 admin_bp = Blueprint("admin", __name__, url_prefix="/api/admin")
+NAME_RE = re.compile(r"^[A-Za-z][A-Za-z .-]*$")
 
 
 # ----------------------------------------------------------------------------
@@ -39,6 +41,9 @@ def add_guide():
     ph_no = str(data["ph_no"]).strip()
     if not (len(ph_no) == 10 and ph_no.isdigit()):
         return jsonify({"error": "ph_no must be an exact 10-digit phone number"}), 400
+    guide_name = str(data["name"]).strip()
+    if not NAME_RE.fullmatch(guide_name):
+        return jsonify({"error": "Guide name must contain only letters and spaces (no numbers)"}), 400
     try:
         with get_db("admin") as conn:
             cur = conn.cursor()

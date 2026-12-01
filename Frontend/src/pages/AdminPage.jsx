@@ -395,7 +395,7 @@ export default function AdminPage() {
                 </div>
                 <div className="field">
                   <label className="field-label">Name</label>
-                  <input className="input" placeholder="Guide full name" value={guideForm.name} onChange={(e) => setGuideForm({ ...guideForm, name: e.target.value })} required />
+                  <input className="input" pattern="[A-Za-z][A-Za-z .-]*" title="Guide name must contain only letters and spaces (no numbers)" placeholder="Guide full name" value={guideForm.name} onChange={(e) => setGuideForm({ ...guideForm, name: e.target.value.replace(/[^A-Za-z .-]/g, "") })} required />
                 </div>
                 <div className="field">
                   <label className="field-label">Email</label>

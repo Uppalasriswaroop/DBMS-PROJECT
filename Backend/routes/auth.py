@@ -1,5 +1,6 @@
 """Authentication and user profile routes."""
 
+import re
 from flask import Blueprint, request, jsonify, g
 import bcrypt
 import mysql.connector
@@ -7,6 +8,7 @@ from db import get_db, serialize_row, mysql_error_response
 from auth_utils import create_token, auth_required
 
 auth_bp = Blueprint("auth", __name__, url_prefix="/api")
+NAME_RE = re.compile(r"^[A-Za-z][A-Za-z .-]*$")
 
 
 @auth_bp.post("/auth/register")
@@ -36,6 +38,8 @@ def register():
     if user_type in ("STUDENT", "GENERAL"):
         if not name or age is None:
             return jsonify({"error": "Valid name and integer age are required"}), 400
+        if not NAME_RE.fullmatch(name):
+            return jsonify({"error": "Name must contain only letters and spaces (no numbers)"}), 400
         if user_type == "STUDENT":
             if not (15 <= age <= 100):
                 return jsonify({"error": "Student age must be between 15 and 100"}), 400
@@ -195,6 +199,8 @@ def update_profile():
 
     if not name or age is None:
         return jsonify({"error": "Valid name and integer age are required"}), 400
+    if not NAME_RE.fullmatch(name):
+        return jsonify({"error": "Name must contain only letters and spaces (no numbers)"}), 400
     if g.user_role == "STUDENT" and not (15 <= age <= 100):
         return jsonify({"error": "Student age must be between 15 and 100"}), 400
     if g.user_role == "GENERAL" and not (18 <= age <= 120):

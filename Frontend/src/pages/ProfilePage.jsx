@@ -149,8 +149,10 @@ export default function ProfilePage() {
               <input
                 id="prof_name"
                 className="input"
+                pattern="[A-Za-z][A-Za-z .-]*"
+                title="Name must contain only letters and spaces (no numbers)"
                 value={name}
-                onChange={(e) => setName(e.target.value)}
+                onChange={(e) => setName(e.target.value.replace(/[^A-Za-z .-]/g, ""))}
                 required
               />
             </div>
